@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Job Circles",
+    "slug": "job-circles",
+    "scheme": "job-circles",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#030303",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.jobcircles.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#030303"
+      },
+      "package": "com.jobcircles.app"
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font"
+    ]
+  }
+}
