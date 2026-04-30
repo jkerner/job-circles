@@ -3,7 +3,11 @@ import { useRef, useEffect } from 'react';
 import { router } from 'expo-router';
 import { colors } from '../src/theme/colors';
 import { fonts } from '../src/theme/typography';
+
+// Match logo's teal colour
+const TEAL = '#2DC5B0';
 import { Button } from '../src/components/Button';
+import { LogoMark } from '../src/components/LogoMark';
 import { assessmentStore } from '../src/lib/assessment-store';
 
 export default function WelcomeScreen() {
@@ -29,17 +33,20 @@ export default function WelcomeScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.container}>
-        {/* Top spacer */}
         <View style={{ flex: 1 }} />
 
-        {/* Logo / wordmark */}
+        {/* Logo */}
         <Animated.View
           style={[
             styles.hero,
             { opacity: fadeAnim, transform: [{ translateY: slideAnim }] },
           ]}
         >
-          <Text style={styles.wordmark}>Job Circles</Text>
+          <LogoMark size={110} />
+          <View style={styles.wordmarkRow}>
+            <Text style={styles.wordmarkJob}>job </Text>
+            <Text style={styles.wordmarkCircles}>circles</Text>
+          </View>
           <Text style={styles.tagline}>
             find your people. figure out what's next.
           </Text>
@@ -93,14 +100,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 28,
   },
   hero: {
-    marginBottom: 32,
+    marginBottom: 28,
+    gap: 10,
   },
-  wordmark: {
+  wordmarkRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    marginTop: 4,
+  },
+  wordmarkJob: {
     fontFamily: fonts.circularBlack,
-    fontSize: 40,
-    letterSpacing: -1,
+    fontSize: 38,
+    letterSpacing: -0.8,
     color: colors.textPrimary,
-    marginBottom: 8,
+  },
+  wordmarkCircles: {
+    fontFamily: fonts.circularBlack,
+    fontSize: 38,
+    letterSpacing: -0.8,
+    color: TEAL,
   },
   tagline: {
     fontFamily: fonts.cormorantItalic,
