@@ -1,6 +1,6 @@
 export const colors = {
   // Backgrounds
-  bgBase: '#030303',       // Void — app background
+  bgBase: '#12151a',       // Void — app background (matches logo background)
   surface1: '#0d1117',     // Cave — cards, bottom sheets
   surface2: '#131820',     // Dusk — elevated surfaces, modals
   surface3: '#1a2230',     // Twilight — highest elevation, active states, dividers

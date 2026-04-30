@@ -1,18 +1,14 @@
-import { View, Text, StyleSheet, Pressable, SafeAreaView, Animated } from 'react-native';
+import { View, Text, StyleSheet, Pressable, SafeAreaView, Animated, Image } from 'react-native';
 import { useRef, useEffect } from 'react';
 import { router } from 'expo-router';
 import { colors } from '../src/theme/colors';
 import { fonts } from '../src/theme/typography';
-
-// Match logo's teal colour
-const TEAL = '#2DC5B0';
 import { Button } from '../src/components/Button';
-import { LogoMark } from '../src/components/LogoMark';
 import { assessmentStore } from '../src/lib/assessment-store';
 
 export default function WelcomeScreen() {
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const slideAnim = useRef(new Animated.Value(24)).current;
+  const slideAnim = useRef(new Animated.Value(20)).current;
 
   useEffect(() => {
     assessmentStore.reset();
@@ -35,24 +31,24 @@ export default function WelcomeScreen() {
       <View style={styles.container}>
         <View style={{ flex: 1 }} />
 
-        {/* Logo */}
+        {/* Logo — the PNG background matches bgBase exactly */}
         <Animated.View
           style={[
             styles.hero,
             { opacity: fadeAnim, transform: [{ translateY: slideAnim }] },
           ]}
         >
-          <LogoMark size={148} />
-          <View style={styles.wordmarkRow}>
-            <Text style={styles.wordmarkJob}>job </Text>
-            <Text style={styles.wordmarkCircles}>circles</Text>
-          </View>
+          <Image
+            source={require('../assets/images/logo.png')}
+            style={styles.logo}
+            resizeMode="contain"
+          />
           <Text style={styles.tagline}>
             find your people. figure out what's next.
           </Text>
         </Animated.View>
 
-        {/* Main copy */}
+        {/* Body copy */}
         <Animated.View
           style={[
             styles.copy,
@@ -100,31 +96,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 28,
   },
   hero: {
-    marginBottom: 28,
-    gap: 10,
+    alignItems: 'flex-start',
+    marginBottom: 20,
   },
-  wordmarkRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    marginTop: 4,
-  },
-  wordmarkJob: {
-    fontFamily: fonts.circularBlack,
-    fontSize: 38,
-    letterSpacing: -0.8,
-    color: colors.textPrimary,
-  },
-  wordmarkCircles: {
-    fontFamily: fonts.circularBlack,
-    fontSize: 38,
-    letterSpacing: -0.8,
-    color: TEAL,
+  logo: {
+    width: 260,
+    height: 260,
+    marginLeft: -16, // compensate for logo's internal padding
   },
   tagline: {
     fontFamily: fonts.cormorantItalic,
     fontSize: 17,
     color: colors.data,
     letterSpacing: 0.2,
+    marginTop: -8,
   },
   copy: {
     maxWidth: 360,
