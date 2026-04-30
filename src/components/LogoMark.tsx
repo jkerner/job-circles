@@ -2,94 +2,108 @@
  * LogoMark — SVG recreation of the Job Circles logo mark.
  * Transparent background: floats cleanly on any dark surface.
  *
- * 4 stylised figures (teal, coral, purple, gold) arranged in a ring,
- * each with a filled circle head + curved arc body.
+ * Structure:
+ *   1. Dark base ring (connector / outline)
+ *   2. 4 coloured arc segments, each 90° centred on its figure
+ *   3. Small dark connector dots at the 4 junction points
+ *   4. Coloured head circles on top
  */
-import Svg, {
-  Circle,
-  Path,
-  G,
-} from 'react-native-svg';
+import Svg, { Circle, Path, G } from 'react-native-svg';
 
 interface LogoMarkProps {
   size?: number;
 }
 
-// Colours sampled from the original
-const TEAL   = '#2DC5B0';
+const TEAL   = '#2BBFB0';
 const CORAL  = '#F06B6B';
 const PURPLE = '#9B79CF';
 const GOLD   = '#F5B942';
-const RING   = '#1a1a2e'; // dark connector ring
+const DARK   = '#0f1118'; // connector / ring base colour
 
-const CX = 60; // centre x
-const CY = 60; // centre y
-const R  = 34; // ring radius (centre of the arc path)
+const CX = 60;
+const CY = 60;
+const R  = 33; // radius of the ring path centre
 
-// Positions for the 4 figures, in degrees from 12 o'clock
-const FIGURES = [
-  { angle: -90, color: TEAL   },   // top
-  { angle:  180, color: CORAL  },  // left
-  { angle:    0, color: PURPLE },  // right
-  { angle:   90, color: GOLD   },  // bottom
-];
+function toRad(d: number) { return (d * Math.PI) / 180; }
 
-function toRad(deg: number) { return (deg * Math.PI) / 180; }
-
-function figurePos(angle: number) {
+function pt(angle: number, radius = R) {
   return {
-    x: CX + R * Math.cos(toRad(angle)),
-    y: CY + R * Math.sin(toRad(angle)),
+    x: CX + radius * Math.cos(toRad(angle)),
+    y: CY + radius * Math.sin(toRad(angle)),
   };
 }
 
-// Build an arc path from angle a1 to a2 (clockwise), on radius R
-function arcPath(a1: number, a2: number, r: number) {
-  const p1 = figurePos(a1);
-  const p2 = figurePos(a2);
-  // always sweep clockwise
-  const large = ((a2 - a1 + 360) % 360) > 180 ? 1 : 0;
-  return `M ${p1.x} ${p1.y} A ${r} ${r} 0 ${large} 1 ${p2.x} ${p2.y}`;
+/**
+ * SVG arc path. Always draws the SHORT clockwise arc (90°) from a1 to a2.
+ * Both angles should be 90° apart going clockwise.
+ */
+function arc(a1: number, a2: number): string {
+  const p1 = pt(a1);
+  const p2 = pt(a2);
+  // 90° arc, clockwise, small arc
+  return `M ${p1.x.toFixed(3)} ${p1.y.toFixed(3)} A ${R} ${R} 0 0 1 ${p2.x.toFixed(3)} ${p2.y.toFixed(3)}`;
 }
 
-// Arc segments: drawn between consecutive figures
-const ARC_SEGS = [
-  { from: -90,  to: 180, color: TEAL   },
-  { from: 180,  to: 90,  color: CORAL  },
-  { from:  90,  to:   0, color: GOLD   },
-  { from:   0,  to: -90, color: PURPLE },
+// Each figure: angle on the ring, colour
+const FIGURES = [
+  { angle: -90, color: TEAL   }, // top
+  { angle:   0, color: PURPLE }, // right
+  { angle:  90, color: GOLD   }, // bottom
+  { angle: 180, color: CORAL  }, // left
 ];
 
-export function LogoMark({ size = 120 }: LogoMarkProps) {
-  const scale = size / 120;
+// Each arc segment: 90° centred on the figure (±45° from figure angle)
+// from = figure.angle - 45, to = figure.angle + 45 (clockwise)
+const ARCS = FIGURES.map((f) => ({
+  from: f.angle - 45,
+  to:   f.angle + 45,
+  color: f.color,
+}));
 
+// Junction dots sit at the midpoints between adjacent figures
+const JUNCTIONS = [-135, -45, 45, 135];
+
+export function LogoMark({ size = 120 }: LogoMarkProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 120 120">
       <G>
-        {/* Outer dark connector ring */}
-        <Circle cx={CX} cy={CY} r={R + 5} fill="none" stroke={RING} strokeWidth={10} />
+        {/* 1. Dark base ring */}
+        <Circle
+          cx={CX} cy={CY} r={R}
+          fill="none"
+          stroke={DARK}
+          strokeWidth={12}
+        />
 
-        {/* Coloured arc segments */}
-        {ARC_SEGS.map((seg, i) => (
+        {/* 2. Coloured arc segments (90° each, centred on each figure) */}
+        {ARCS.map((seg, i) => (
           <Path
             key={i}
-            d={arcPath(seg.from, seg.to, R)}
+            d={arc(seg.from, seg.to)}
             fill="none"
             stroke={seg.color}
             strokeWidth={10}
-            strokeLinecap="round"
+            strokeLinecap="butt"
           />
         ))}
 
-        {/* Figure heads — filled circles on top */}
-        {FIGURES.map((fig, i) => {
-          const pos = figurePos(fig.angle);
+        {/* 3. Junction connector dots */}
+        {JUNCTIONS.map((angle, i) => {
+          const p = pt(angle);
           return (
             <G key={i}>
-              {/* Dark outline ring behind head */}
-              <Circle cx={pos.x} cy={pos.y} r={9.5} fill={RING} />
-              {/* Coloured head */}
-              <Circle cx={pos.x} cy={pos.y} r={7.5} fill={fig.color} />
+              <Circle cx={p.x} cy={p.y} r={5.5} fill={DARK} />
+            </G>
+          );
+        })}
+
+        {/* 4. Figure heads */}
+        {FIGURES.map((fig, i) => {
+          const p = pt(fig.angle);
+          return (
+            <G key={i}>
+              <Circle cx={p.x} cy={p.y} r={9}   fill={DARK} />
+              <Circle cx={p.x} cy={p.y} r={7}   fill={fig.color} />
             </G>
           );
         })}

@@ -42,7 +42,7 @@ export default function WelcomeScreen() {
             { opacity: fadeAnim, transform: [{ translateY: slideAnim }] },
           ]}
         >
-          <LogoMark size={110} />
+          <LogoMark size={148} />
           <View style={styles.wordmarkRow}>
             <Text style={styles.wordmarkJob}>job </Text>
             <Text style={styles.wordmarkCircles}>circles</Text>
@@ -131,10 +131,10 @@ const styles = StyleSheet.create({
   },
   body: {
     fontFamily: fonts.circularBook,
-    fontSize: 18,
-    lineHeight: 29,
+    fontSize: 14,
+    lineHeight: 22,
     color: colors.textPrimary,
-    opacity: 0.88,
+    opacity: 0.72,
   },
   actions: {
     gap: 16,
