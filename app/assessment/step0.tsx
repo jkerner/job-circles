@@ -12,7 +12,7 @@ import { useState } from 'react';
 import { router } from 'expo-router';
 import { colors } from '../../src/theme/colors';
 import { fonts } from '../../src/theme/typography';
-import { LANGUAGES, BACKGROUNDS } from '../../src/data/assessment';
+import { LANGUAGES } from '../../src/data/assessment';
 import { assessmentStore } from '../../src/lib/assessment-store';
 import { ProgressBar } from '../../src/components/ProgressBar';
 import { SelectOption } from '../../src/components/SelectOption';
@@ -22,18 +22,9 @@ import { ScreenHeader } from '../../src/components/ScreenHeader';
 export default function Step0() {
   const [language, setLanguageState] = useState<string | null>(null);
   const [customLanguage, setCustomLanguage] = useState('');
-  const [background, setBackgroundState] = useState<string[]>([]);
-  const [customBackground, setCustomBackground] = useState('');
-
-  function toggleBackground(item: string) {
-    setBackgroundState((prev) =>
-      prev.includes(item) ? prev.filter((b) => b !== item) : [...prev, item],
-    );
-  }
 
   function handleContinue() {
     assessmentStore.setLanguage(language, customLanguage);
-    assessmentStore.setBackground(background, customBackground);
     router.push('/assessment/step1');
   }
 
@@ -60,7 +51,6 @@ export default function Step0() {
             Optional — but it helps us match you with people who get it.
           </Text>
 
-          {/* Language */}
           <Text style={styles.questionLabel}>
             What language are you most comfortable in?
           </Text>
@@ -87,42 +77,10 @@ export default function Step0() {
             />
           )}
 
-          <View style={styles.divider} />
-
-          {/* Background */}
-          <Text style={styles.questionLabel}>
-            How would you describe your background?
-          </Text>
-          <Text style={styles.subQuestion}>Select as many as feel right.</Text>
-          {BACKGROUNDS.map((bg) => (
-            <SelectOption
-              key={bg}
-              label={bg}
-              selected={background.includes(bg)}
-              onPress={() => {
-                if (bg === 'Prefer to self-describe') {
-                  toggleBackground(bg);
-                } else {
-                  toggleBackground(bg);
-                }
-              }}
-              multi
-            />
-          ))}
-          {background.includes('Prefer to self-describe') && (
-            <TextInput
-              style={styles.textInput}
-              placeholder="How would you describe yourself?"
-              placeholderTextColor={colors.alert}
-              value={customBackground}
-              onChangeText={setCustomBackground}
-            />
-          )}
-
           <View style={styles.reassurance}>
             <Text style={styles.reassuranceText}>
-              Your answers are private and only used to connect you with
-              people in similar situations.
+              We ask so we can match you with circles in your language.
+              Your answer is private.
             </Text>
           </View>
 
@@ -132,7 +90,6 @@ export default function Step0() {
               label="Skip for now"
               onPress={() => {
                 assessmentStore.setLanguage(null);
-                assessmentStore.setBackground([]);
                 router.push('/assessment/step1');
               }}
               variant="ghost"
@@ -173,21 +130,12 @@ const styles = StyleSheet.create({
     marginBottom: 28,
     lineHeight: 22,
   },
-
   questionLabel: {
     fontFamily: fonts.circularBold,
     fontSize: 16,
     color: colors.textPrimary,
     marginBottom: 14,
   },
-  subQuestion: {
-    fontFamily: fonts.circularBook,
-    fontSize: 13,
-    color: colors.alert,
-    marginBottom: 12,
-    marginTop: -6,
-  },
-
   textInput: {
     backgroundColor: colors.surface2,
     borderWidth: 1,
@@ -201,13 +149,6 @@ const styles = StyleSheet.create({
     marginTop: 4,
     marginBottom: 8,
   },
-
-  divider: {
-    height: 1,
-    backgroundColor: colors.surface3,
-    marginVertical: 28,
-  },
-
   reassurance: {
     backgroundColor: colors.surface1,
     borderRadius: 10,
@@ -225,6 +166,5 @@ const styles = StyleSheet.create({
     color: colors.data,
     lineHeight: 20,
   },
-
   footer: { gap: 10 },
 });

@@ -23,7 +23,7 @@ export default function RootLayout() {
   }, []);
 
   if (!fontsLoaded) {
-    return <View style={{ flex: 1, backgroundColor: '#12151a' }} />;
+    return <View style={{ flex: 1, backgroundColor: '#0b0d13' }} />;
   }
 
   return (
@@ -32,7 +32,7 @@ export default function RootLayout() {
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: '#12151a' },
+          contentStyle: { backgroundColor: '#0b0d13' },
           animation: 'slide_from_right',
         }}
       >

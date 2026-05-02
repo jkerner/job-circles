@@ -6,7 +6,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#12151a",
+    "backgroundColor": "#0b0d13",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.jobcircles.app"
