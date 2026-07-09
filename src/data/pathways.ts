@@ -310,4 +310,118 @@ export const PATHWAYS: Pathway[] = [
     ],
     timeEstimate: '4–9 months',
   },
+  {
+    id: 'care-to-community-health',
+    fromRole: 'Home health aide / caregiver',
+    toRole: 'Community Health Worker',
+    toRoleDescription:
+      'You work directly with families and individuals in your community — connecting them to health services, helping them navigate insurance and appointments, and being the trusted person who actually shows up. It builds directly on what you already do.',
+    skillOverlap: 72,
+    wagePremium: 28,
+    medianSalaryNYC: '$45,000–$60,000',
+    employers: [
+      { name: 'NYC Health + Hospitals', type: 'Public health' },
+      { name: 'Bronx Health REACH', type: 'Community health' },
+      { name: 'Community healthcare centers', type: 'FQHCs' },
+      { name: 'NYC Department of Health', type: 'Government' },
+      { name: 'Home care agencies', type: 'Care services' },
+    ],
+    whyItWorks:
+      'You already do this work — you just don\'t have the title. Community health workers are hired for their relationships and trust in a community, not their degrees. The care and navigation skills you\'ve built caring for a family member transfer directly.',
+    skills: [
+      'Building trust with people going through hard things',
+      'Navigating healthcare and benefits systems',
+      'Coordinating care across multiple providers',
+      'Showing up consistently for someone who depends on you',
+    ],
+    newSkills: [
+      'CHW certificate (free at CUNY or through NYC DOHMH)',
+      'Care coordination documentation',
+      'Health literacy communication',
+    ],
+    steps: [
+      {
+        title: 'Get your CHW certificate',
+        description:
+          'CUNY School of Professional Studies offers a free or low-cost Community Health Worker certificate program. NYC DOHMH also funds CHW training through community organizations — ask at your local community health center.',
+      },
+      {
+        title: 'Connect with the HOPE Program',
+        description:
+          'HOPE Program in Brooklyn and the Bronx offers job readiness support and direct referrals to community health and care coordination roles. They have employer partnerships and can connect you faster than applying cold.',
+      },
+      {
+        title: 'Apply to NYC Health + Hospitals',
+        description:
+          'NYC H+H actively hires CHWs across all five boroughs and offers career ladder programs that move from CHW → care coordinator → supervisor. Your PPL or home care experience is valued.',
+      },
+    ],
+    timeEstimate: '3–6 months',
+    connectedMember: {
+      name: 'Daphne R.',
+      from: 'PPL caregiver for family member, 4 years',
+      to: 'Community Health Worker, NYC Health + Hospitals',
+      quote:
+        "I'd been doing this work my whole life — just never had a name for it. The certificate took three months and my PPL experience basically counted as a portfolio.",
+      initials: 'DR',
+      color: '#43B1E8',
+    },
+  },
+  {
+    id: 'childcare-to-program-director',
+    fromRole: 'Childcare / after-school worker',
+    toRole: 'Youth Program Director',
+    toRoleDescription:
+      'You run the room — planning activities, managing staff, coordinating with families, and making sure kids are safe and supported. Youth program director roles take exactly what you do as a teacher or after-school worker and pay you to own the whole operation.',
+    skillOverlap: 78,
+    wagePremium: 35,
+    medianSalaryNYC: '$52,000–$72,000',
+    employers: [
+      { name: 'NYC Department of Education (after-school)', type: 'Public school' },
+      { name: 'YMCA of Greater New York', type: 'Nonprofit' },
+      { name: 'Children\'s Aid Society', type: 'Nonprofit' },
+      { name: 'Boys and Girls Club of America', type: 'Nonprofit' },
+      { name: 'Head Start / Early Head Start programs', type: 'Federal program' },
+    ],
+    whyItWorks:
+      'After-school programs and childcare centers are constantly promoting from within — they know the best directors are the people who already know the kids, families, and community. Your years in the room are your credential.',
+    skills: [
+      'Managing a group of kids with different needs simultaneously',
+      'Communicating with parents and families',
+      'Creating structure that feels safe and fun',
+      'De-escalating conflict before it starts',
+    ],
+    newSkills: [
+      'Child Development Associate (CDA) credential or NYC DOE Group Leader certification',
+      'Program budgeting basics',
+      'Staff supervision and scheduling',
+    ],
+    steps: [
+      {
+        title: 'Get your CDA or Group Leader credential',
+        description:
+          'The Child Development Associate (CDA) is the standard credential for moving into director roles. NYC also has its own Group Teacher/Director certification pathway. Many employers will pay for this once you\'re on staff.',
+      },
+      {
+        title: 'Apply internally first',
+        description:
+          'If you\'re already working at an after-school or childcare program, ask your director about the pathway to Group Leader or Program Coordinator. Most NYC programs are required to promote from within when possible.',
+      },
+      {
+        title: 'Target DOE and large nonprofit programs',
+        description:
+          'NYC DOE after-school programs (SONYC, COMPASS) and orgs like Children\'s Aid and YMCA post Group Leader and Program Director roles regularly. Your classroom experience puts you ahead of outside applicants.',
+      },
+    ],
+    timeEstimate: '6–12 months',
+    connectedMember: {
+      name: 'Tanisha W.',
+      from: 'After-school aide, Bronx public school, 3 years',
+      to: 'Youth Program Coordinator, Children\'s Aid Society',
+      quote:
+        "My director told me I was already doing the job, I just needed the title. She helped me get the CDA and I applied internally six months later.",
+      initials: 'TW',
+      color: '#AAA8D6',
+    },
+  },
 ];

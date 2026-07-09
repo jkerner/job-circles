@@ -21,6 +21,14 @@ export interface AssessmentAnswers {
   tools: string[];
 }
 
+export interface ConversationResult {
+  strengths: string[];
+  pathwayIds: string[];
+  language: string;
+  headline: string;
+  summary: string;
+}
+
 export interface ScoreResult {
   score: number;
   zone: 'low' | 'medium' | 'high';
@@ -41,6 +49,7 @@ const initial: AssessmentAnswers = {
 };
 
 let _answers: AssessmentAnswers = { ...initial };
+let _conversationResult: ConversationResult | null = null;
 let _listeners: Array<() => void> = [];
 
 function notify() {
@@ -141,8 +150,16 @@ export const assessmentStore = {
     notify();
   },
 
+  setConversationResult: (result: ConversationResult) => {
+    _conversationResult = result;
+    notify();
+  },
+
+  getConversationResult: (): ConversationResult | null => _conversationResult,
+
   reset: () => {
     _answers = { ...initial };
+    _conversationResult = null;
     notify();
   },
 

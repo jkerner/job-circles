@@ -4,61 +4,108 @@ import {
   StyleSheet,
   ScrollView,
   SafeAreaView,
-  Dimensions,
   Pressable,
-  Animated,
 } from 'react-native';
-import { useRef, useEffect } from 'react';
 import { router } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { colors } from '../../src/theme/colors';
 import { fonts } from '../../src/theme/typography';
 import { assessmentStore } from '../../src/lib/assessment-store';
+import { PATHWAYS, type Pathway } from '../../src/data/pathways';
+import { CIRCLES, type Circle } from '../../src/data/circles';
+
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { Card } from '../../src/components/Card';
 
-const SCREEN_WIDTH = Dimensions.get('window').width;
-const BAR_WIDTH = SCREEN_WIDTH - 48;
+// ─── Matching helpers ─────────────────────────────────────────────────────────
 
-const ZONE_LABELS = ['Lower', 'Moderate', 'Higher'];
-const ZONE_COLORS = [colors.data, colors.primary, colors.warm];
-// Zone widths as fractions: 0–44 = low, 45–67 = medium, 68–100 = high
-const ZONE_WIDTHS = [0.44, 0.23, 0.33];
+function getMatchedPathways(jobTitle: string | null): Pathway[] {
+  if (!jobTitle) return [PATHWAYS[0]];
+  const t = jobTitle.toLowerCase();
+  if (t.includes('paralegal') || t.includes('legal assistant')) return [PATHWAYS[2]];
+  if (t.includes('data entry') || t.includes('bookkeeper') || t.includes('accounts payable'))
+    return [PATHWAYS[3]];
+  if (t.includes('claims') || t.includes('medical billing') || t.includes('medical records'))
+    return [PATHWAYS[4]];
+  if (
+    t.includes('executive assistant') ||
+    t.includes('administrative') ||
+    t.includes('receptionist') ||
+    t.includes('hr assistant') ||
+    t.includes('recruiting')
+  )
+    return [PATHWAYS[1]];
+  // customer service, call center, retail, marketing, analyst, content, default
+  return [PATHWAYS[0]];
+}
+
+function getMatchedCircle(jobTitle: string | null): Circle {
+  if (!jobTitle) return CIRCLES[0];
+  const t = jobTitle.toLowerCase();
+  if (t.includes('paralegal') || t.includes('legal'))
+    return CIRCLES.find((c) => c.id === 'legal-manhattan')!;
+  if (t.includes('medical billing') || t.includes('medical records'))
+    return CIRCLES.find((c) => c.id === 'healthcare-admin')!;
+  if (t.includes('retail'))
+    return CIRCLES.find((c) => c.id === 'retail-bk-queens')!;
+  if (
+    t.includes('executive assistant') ||
+    t.includes('administrative') ||
+    t.includes('receptionist') ||
+    t.includes('hr assistant') ||
+    t.includes('recruiting')
+  )
+    return CIRCLES.find((c) => c.id === 'admin-queens')!;
+  if (t.includes('call center'))
+    return CIRCLES.find((c) => c.id === 'call-center-bk')!;
+  return CIRCLES.find((c) => c.id === 'cs-brooklyn')!;
+}
+
+// Per-role headline: what makes this person's skills valuable
+const ROLE_HEADLINES: Record<string, string> = {
+  'Customer service rep': "You know how to read people — and that's something AI can't do.",
+  'Executive assistant': "You keep complex things running. That's a rare skill, and it transfers.",
+  'Administrative assistant': 'Your coordination skills are exactly what growing teams are hiring for.',
+  'Receptionist': 'You manage relationships and information at the same time. That transfers.',
+  'Paralegal': "You understand legal systems in ways machines still can't replicate.",
+  'Legal assistant': 'Your legal instincts are valuable far beyond the firm.',
+  'Data entry clerk': 'Your precision and eye for error is in high demand right now.',
+  'Medical billing specialist': 'Your knowledge of healthcare systems is a real differentiator.',
+  'Medical records clerk': 'You know healthcare workflows that AI is still getting wrong.',
+  'Accounts payable clerk': 'Your financial accuracy is exactly what audit and QA teams need.',
+  'Bookkeeper': 'Your financial fluency opens doors in ops, fintech, and beyond.',
+  'Retail associate': 'Your frontline experience is something corporate teams actively recruit.',
+  'Retail manager': 'You run operations under pressure. That skill scales.',
+  'Call center agent': 'Your de-escalation and listening skills are genuinely rare.',
+  'Claims processor': "Your domain expertise is the bottleneck insurtech companies can't hire fast enough.",
+  'HR assistant': 'You understand people and process — that combination is hard to find.',
+  'Marketing coordinator': "You move projects forward and communicate across teams. That's the job.",
+  'Junior analyst': 'Your analytical instincts are exactly what data and ops teams need.',
+  'Content moderator': "Your judgment under pressure is something algorithms still can't replace.",
+  'Recruiting coordinator': 'You manage complexity and relationships at the same time. That scales.',
+};
+
+const DEFAULT_HEADLINE = "Your skills are more transferable than you think — here's where they go.";
+
+// ─── Screen ───────────────────────────────────────────────────────────────────
 
 export default function ResultsScreen() {
-  const result = assessmentStore.getScore();
-  const { score, zone, summary, strengths } = result;
   const answers = assessmentStore.getAnswers();
+  const conversationResult = assessmentStore.getConversationResult();
 
-  const fadeAnim = useRef(new Animated.Value(0)).current;
-  const scoreAnim = useRef(new Animated.Value(0)).current;
+  // Prefer conversation-derived data; fall back to form-based scoring
+  const strengths = conversationResult?.strengths ?? assessmentStore.getScore().strengths;
 
-  useEffect(() => {
-    Animated.sequence([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 500,
-        useNativeDriver: true,
-      }),
-      Animated.timing(scoreAnim, {
-        toValue: 1,
-        duration: 700,
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, []);
+  const pathways: Pathway[] = conversationResult?.pathwayIds?.length
+    ? conversationResult.pathwayIds
+        .map((id) => PATHWAYS.find((p) => p.id === id))
+        .filter((p): p is Pathway => !!p)
+    : getMatchedPathways(answers.jobTitle);
 
-  const markerLeft = (score / 100) * BAR_WIDTH - 7;
+  const circle = getMatchedCircle(answers.jobTitle);
 
-  const zoneLabel =
-    zone === 'low' ? 'Lower exposure' :
-    zone === 'medium' ? 'Moderate exposure' :
-    'Higher exposure';
-
-  const zoneColor =
-    zone === 'low' ? colors.data :
-    zone === 'medium' ? colors.primary :
-    colors.warm;
+  const headline = conversationResult?.headline
+    ?? (answers.jobTitle ? (ROLE_HEADLINES[answers.jobTitle] ?? DEFAULT_HEADLINE) : DEFAULT_HEADLINE);
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -75,144 +122,137 @@ export default function ResultsScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        {/* Eyebrow */}
-        <Animated.View style={{ opacity: fadeAnim }}>
-          <Text style={styles.eyebrow}>Your results</Text>
-          {answers.jobTitle && (
-            <Text style={styles.roleLabel}>{answers.jobTitle}</Text>
-          )}
-        </Animated.View>
-
-        {/* Score display */}
-        <Animated.View
-          style={[styles.scoreBlock, { opacity: scoreAnim }]}
-        >
-          <Text style={styles.scoreNumber}>{score}</Text>
-          <View style={styles.scoreMeta}>
-            <View style={[styles.zonePill, { backgroundColor: zoneColor + '22', borderColor: zoneColor }]}>
-              <Text style={[styles.zonePillText, { color: zoneColor }]}>
-                {zoneLabel}
-              </Text>
-            </View>
-          </View>
-        </Animated.View>
-
-        {/* Exposure bar */}
-        <Animated.View style={[styles.barSection, { opacity: scoreAnim }]}>
-          <View style={styles.barTrack}>
-            {ZONE_WIDTHS.map((w, i) => (
-              <View
-                key={i}
-                style={[
-                  styles.barZone,
-                  {
-                    width: BAR_WIDTH * w,
-                    backgroundColor: ZONE_COLORS[i],
-                    opacity: 0.55,
-                    borderRadius: i === 0 ? 4 : i === 2 ? 4 : 0,
-                    marginRight: i < 2 ? 2 : 0,
-                  },
-                ]}
-              />
-            ))}
-            {/* Score marker */}
-            <View
-              style={[
-                styles.marker,
-                { left: Math.max(2, Math.min(markerLeft, BAR_WIDTH - 14)) },
-              ]}
-            />
-          </View>
-          <View style={styles.barLabels}>
-            {ZONE_LABELS.map((l, i) => (
-              <Text key={l} style={[styles.barLabel, i === 1 && styles.barLabelCenter]}>
-                {l}
-              </Text>
-            ))}
-          </View>
-        </Animated.View>
-
-        {/* Summary */}
-        <View style={styles.summaryCard}>
-          <Text style={styles.summaryText}>{summary}</Text>
-        </View>
-
-        {/* Strengths */}
-        {strengths.length > 0 && (
-          <View style={styles.strengthsSection}>
-            <Text style={styles.sectionLabel}>What you bring</Text>
-            {strengths.map((s, i) => (
-              <View key={i} style={styles.strengthRow}>
-                <View style={styles.strengthDot} />
-                <Text style={styles.strengthText}>{s}</Text>
-              </View>
-            ))}
-          </View>
+        {/* ── Hero ── */}
+        <Text style={styles.eyebrow}>Your results</Text>
+        {answers.jobTitle && (
+          <Text style={styles.roleLabel}>{answers.jobTitle}</Text>
         )}
+        <Text style={styles.headline}>{headline}</Text>
+
+        {/* ── Strengths ── */}
+        <Text style={styles.sectionLabel}>What you bring</Text>
+        <View style={styles.strengthsBlock}>
+          {strengths.map((s, i) => (
+            <View key={i} style={styles.strengthItem}>
+              <View style={styles.strengthAccent} />
+              <Text style={styles.strengthText}>{s}</Text>
+            </View>
+          ))}
+        </View>
 
         <View style={styles.divider} />
 
-        {/* Next steps */}
-        <Text style={styles.sectionLabel}>What would you like to do?</Text>
+        {/* ── Adjacent roles ── */}
+        <Text style={styles.sectionLabel}>Roles that need your skills</Text>
+        {pathways.map((p) => (
+          <Pressable
+            key={p.id}
+            onPress={() => router.push(`/pathways/${p.id}`)}
+            style={({ pressed }) => [styles.pathwayCard, pressed && { opacity: 0.85 }]}
+          >
+            <View style={styles.pathwayTop}>
+              <View style={styles.pathwayIcon}>
+                <Feather name="compass" size={18} color={colors.primary} />
+              </View>
+              <View style={styles.pathwayMeta}>
+                <Text style={styles.pathwayRole}>{p.toRole}</Text>
+                <Text style={styles.pathwayWhy} numberOfLines={2}>{p.whyItWorks}</Text>
+              </View>
+              <Feather name="chevron-right" size={16} color={colors.alert} />
+            </View>
+            <View style={styles.pathwayStats}>
+              <View style={styles.statPill}>
+                <Text style={styles.statValue}>{p.skillOverlap}%</Text>
+                <Text style={styles.statLabel}>skill match</Text>
+              </View>
+              <View style={styles.statPill}>
+                <Text style={styles.statValue}>+{p.wagePremium}%</Text>
+                <Text style={styles.statLabel}>typical pay</Text>
+              </View>
+              <View style={styles.statPill}>
+                <Text style={styles.statValue}>{p.timeEstimate.split(' ')[0]}</Text>
+                <Text style={styles.statLabel}>to get there</Text>
+              </View>
+            </View>
+          </Pressable>
+        ))}
 
-        <Card
-          onPress={() => router.push('/circles')}
-          style={styles.actionCard}
-          accent
+        <Pressable
+          onPress={() => router.push('/pathways')}
+          style={styles.seeAllLink}
         >
-          <View style={styles.actionCardInner}>
-            <View style={styles.actionIcon}>
+          <Text style={styles.seeAllText}>See all adjacent roles</Text>
+          <Feather name="arrow-right" size={14} color={colors.primary} />
+        </Pressable>
+
+        <View style={styles.divider} />
+
+        {/* ── Circle match ── */}
+        <Text style={styles.sectionLabel}>Your peer circle</Text>
+        <Text style={styles.circleIntro}>
+          We matched you with a group of people in a similar situation.
+        </Text>
+        <View style={styles.circleCard}>
+          <View style={styles.circleCardTop}>
+            <View style={styles.circleIcon}>
               <Feather name="users" size={20} color={colors.primary} />
             </View>
-            <View style={styles.actionText}>
-              <Text style={styles.actionTitle}>Join a peer circle</Text>
-              <Text style={styles.actionSub}>
-                Small groups of people in similar situations, meeting in Park Slope and online.
-              </Text>
+            <View style={styles.circleMeta}>
+              <Text style={styles.circleName}>{circle.name}</Text>
+              <Text style={styles.circleTagline}>{circle.tagline}</Text>
             </View>
-            <Feather name="chevron-right" size={18} color={colors.alert} />
           </View>
-        </Card>
 
-        <Card
-          onPress={() => router.push('/pathways')}
-          style={styles.actionCard}
-          accent
-        >
-          <View style={styles.actionCardInner}>
-            <View style={styles.actionIcon}>
-              <Feather name="compass" size={20} color={colors.primary} />
-            </View>
-            <View style={styles.actionText}>
-              <Text style={styles.actionTitle}>Explore adjacent roles</Text>
-              <Text style={styles.actionSub}>
-                See where your skills go next — with real employers and real wage data.
-              </Text>
-            </View>
-            <Feather name="chevron-right" size={18} color={colors.alert} />
+          <View style={styles.meetingRow}>
+            <Feather
+              name={circle.isVirtual ? 'video' : 'map-pin'}
+              size={13}
+              color={colors.primary}
+            />
+            <Text style={styles.meetingText}>
+              {circle.nextMeeting} · {circle.location}
+            </Text>
           </View>
-        </Card>
 
+          <View style={styles.facilitatorRow}>
+            <Text style={styles.facilitatorText}>
+              Facilitated by <Text style={styles.facilitatorName}>{circle.facilitator}</Text>
+            </Text>
+            <Text style={styles.memberCountText}>{circle.memberCount} members</Text>
+          </View>
+
+          <Pressable
+            style={({ pressed }) => [styles.joinBtn, pressed && { opacity: 0.85 }]}
+            onPress={() => router.push(`/circles/${circle.id}`)}
+          >
+            <Text style={styles.joinBtnText}>See this circle</Text>
+            <Feather name="arrow-right" size={15} color={colors.bgBase} />
+          </Pressable>
+        </View>
+
+        <View style={styles.divider} />
+
+        {/* ── Office hours ── */}
         <Card
           onPress={() => router.push('/office-hours')}
-          style={styles.actionCard}
+          style={styles.officeCard}
           accent
         >
-          <View style={styles.actionCardInner}>
-            <View style={styles.actionIcon}>
-              <Feather name="calendar" size={20} color={colors.primary} />
+          <View style={styles.officeCardInner}>
+            <View style={styles.officeIcon}>
+              <Feather name="calendar" size={18} color={colors.primary} />
             </View>
-            <View style={styles.actionText}>
-              <Text style={styles.actionTitle}>Book office hours</Text>
-              <Text style={styles.actionSub}>
-                Come in person to ShapeShifter Lab in Park Slope. Free, no prep needed.
+            <View style={styles.officeText}>
+              <Text style={styles.officeTitle}>Come to office hours</Text>
+              <Text style={styles.officeSub}>
+                Free drop-in at ShapeShifter Lab in Park Slope. No prep needed.
               </Text>
             </View>
-            <Feather name="chevron-right" size={18} color={colors.alert} />
+            <Feather name="chevron-right" size={16} color={colors.alert} />
           </View>
         </Card>
 
-        <View style={{ height: 32 }} />
+        <View style={{ height: 40 }} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -235,128 +275,53 @@ const styles = StyleSheet.create({
   roleLabel: {
     fontFamily: fonts.circularBook,
     fontSize: 14,
-    color: colors.alert,
-    marginBottom: 8,
+    color: colors.primary,
+    marginBottom: 10,
   },
-
-  scoreBlock: {
-    marginTop: 8,
-    marginBottom: 24,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 16,
-  },
-  scoreNumber: {
-    fontFamily: fonts.sqMarketLight,
-    fontSize: 80,
-    letterSpacing: -2,
+  headline: {
+    fontFamily: fonts.circularBold,
+    fontSize: 22,
+    letterSpacing: -0.4,
     color: colors.textPrimary,
-    lineHeight: 88,
-  },
-  scoreMeta: {
-    flex: 1,
-    gap: 8,
-  },
-  zonePill: {
-    alignSelf: 'flex-start',
-    borderWidth: 1,
-    borderRadius: 100,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-  },
-  zonePillText: {
-    fontFamily: fonts.sqMarketBold,
-    fontSize: 10,
-    letterSpacing: 2.5,
-    textTransform: 'uppercase',
-  },
-
-  barSection: {
+    lineHeight: 30,
     marginBottom: 28,
   },
-  barTrack: {
-    height: 10,
-    flexDirection: 'row',
-    borderRadius: 5,
-    overflow: 'visible',
-    marginBottom: 8,
-    position: 'relative',
-  },
-  barZone: {
-    height: 10,
-  },
-  marker: {
-    position: 'absolute',
-    top: -3,
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    backgroundColor: colors.textPrimary,
-    borderWidth: 2,
-    borderColor: colors.bgBase,
-    shadowColor: colors.textPrimary,
-    shadowOpacity: 0.4,
-    shadowRadius: 4,
-    elevation: 4,
-  },
-  barLabels: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  barLabel: {
-    fontFamily: fonts.sqMarketBold,
-    fontSize: 9,
-    letterSpacing: 2,
-    textTransform: 'uppercase',
-    color: colors.alert,
-  },
-  barLabelCenter: {
-    // middle label
-  },
 
-  summaryCard: {
-    backgroundColor: colors.surface1,
-    borderRadius: 14,
-    padding: 18,
-    marginBottom: 24,
-    borderWidth: 1,
-    borderColor: colors.surface3,
-  },
-  summaryText: {
-    fontFamily: fonts.circularBook,
-    fontSize: 16,
-    lineHeight: 26,
-    color: colors.textPrimary,
-  },
-
-  strengthsSection: {
-    marginBottom: 24,
-    gap: 10,
-  },
   sectionLabel: {
     fontFamily: fonts.sqMarketBold,
     fontSize: 10,
     letterSpacing: 3.5,
     textTransform: 'uppercase',
     color: colors.alert,
-    marginBottom: 12,
+    marginBottom: 14,
   },
-  strengthRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+
+  // Strengths
+  strengthsBlock: {
     gap: 10,
+    marginBottom: 28,
   },
-  strengthDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+  strengthItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    backgroundColor: colors.surface1,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.surface3,
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+  },
+  strengthAccent: {
+    width: 3,
+    height: 32,
+    borderRadius: 2,
     backgroundColor: colors.primary,
-    marginTop: 6,
     flexShrink: 0,
   },
   strengthText: {
-    fontFamily: fonts.circularBook,
-    fontSize: 15,
+    fontFamily: fonts.circularBold,
+    fontSize: 16,
     color: colors.textPrimary,
     flex: 1,
     lineHeight: 22,
@@ -368,15 +333,109 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
 
-  actionCard: {
+  // Pathways
+  pathwayCard: {
+    backgroundColor: colors.surface1,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.surface3,
+    padding: 16,
     marginBottom: 10,
   },
-  actionCardInner: {
+  pathwayTop: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+    marginBottom: 14,
+  },
+  pathwayIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 9,
+    backgroundColor: colors.surface3,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  pathwayMeta: {
+    flex: 1,
+    gap: 4,
+  },
+  pathwayRole: {
+    fontFamily: fonts.circularBold,
+    fontSize: 16,
+    color: colors.textPrimary,
+  },
+  pathwayWhy: {
+    fontFamily: fonts.circularBook,
+    fontSize: 13,
+    color: colors.alert,
+    lineHeight: 19,
+  },
+  pathwayStats: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  statPill: {
+    flex: 1,
+    backgroundColor: colors.surface2,
+    borderRadius: 8,
+    paddingVertical: 8,
+    alignItems: 'center',
+    gap: 2,
+  },
+  statValue: {
+    fontFamily: fonts.sqMarketBold,
+    fontSize: 14,
+    color: colors.textPrimary,
+    letterSpacing: 0.5,
+  },
+  statLabel: {
+    fontFamily: fonts.sqMarketBold,
+    fontSize: 8,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
+    color: colors.alert,
+  },
+
+  seeAllLink: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: 6,
+    paddingVertical: 12,
+    marginBottom: 16,
+    alignSelf: 'flex-start',
   },
-  actionIcon: {
+  seeAllText: {
+    fontFamily: fonts.circularBook,
+    fontSize: 14,
+    color: colors.primary,
+  },
+
+  // Circle
+  circleIntro: {
+    fontFamily: fonts.circularBook,
+    fontSize: 14,
+    color: colors.alert,
+    lineHeight: 21,
+    marginBottom: 14,
+    marginTop: -4,
+  },
+  circleCard: {
+    backgroundColor: colors.surface1,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.surface3,
+    padding: 18,
+    marginBottom: 24,
+  },
+  circleCardTop: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+    marginBottom: 12,
+  },
+  circleIcon: {
     width: 40,
     height: 40,
     borderRadius: 10,
@@ -385,16 +444,96 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 0,
   },
-  actionText: {
+  circleMeta: {
     flex: 1,
     gap: 3,
   },
-  actionTitle: {
+  circleName: {
+    fontFamily: fonts.circularBold,
+    fontSize: 16,
+    color: colors.textPrimary,
+    lineHeight: 21,
+  },
+  circleTagline: {
+    fontFamily: fonts.circularBook,
+    fontSize: 13,
+    color: colors.alert,
+  },
+  meetingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    marginBottom: 8,
+  },
+  meetingText: {
+    fontFamily: fonts.circularBook,
+    fontSize: 13,
+    color: colors.textPrimary,
+    flex: 1,
+  },
+  facilitatorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
+  facilitatorText: {
+    fontFamily: fonts.circularBook,
+    fontSize: 13,
+    color: colors.alert,
+  },
+  facilitatorName: {
+    fontFamily: fonts.circularBold,
+    color: colors.alert,
+  },
+  memberCountText: {
+    fontFamily: fonts.circularBook,
+    fontSize: 12,
+    color: colors.alert,
+  },
+  joinBtn: {
+    backgroundColor: colors.primary,
+    borderRadius: 11,
+    paddingVertical: 13,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  joinBtnText: {
+    fontFamily: fonts.circularBold,
+    fontSize: 15,
+    color: colors.bgBase,
+  },
+
+  // Office hours
+  officeCard: {
+    marginBottom: 10,
+  },
+  officeCardInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+  },
+  officeIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: colors.surface3,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  officeText: {
+    flex: 1,
+    gap: 3,
+  },
+  officeTitle: {
     fontFamily: fonts.circularBold,
     fontSize: 15,
     color: colors.textPrimary,
   },
-  actionSub: {
+  officeSub: {
     fontFamily: fonts.circularBook,
     fontSize: 13,
     color: colors.alert,

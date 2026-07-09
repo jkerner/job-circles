@@ -44,7 +44,7 @@ export default function WelcomeScreen() {
             resizeMode="contain"
           />
           <Text style={styles.tagline}>
-            find your people. figure out what's next.
+            find your people. never job search alone.
           </Text>
         </Animated.View>
 
@@ -58,8 +58,8 @@ export default function WelcomeScreen() {
           <Text style={styles.body}>
             AI is changing a lot of jobs quietly — the responsibilities, the
             tools, sometimes the headcount. Job Circles helps you understand
-            how it's affecting yours, and connect with people who are working
-            through the same thing.
+            what you bring to the table, what other jobs might need those
+            skills, and connect you to community going through the same things.
           </Text>
         </Animated.View>
 
@@ -68,15 +68,15 @@ export default function WelcomeScreen() {
         {/* CTAs */}
         <Animated.View style={[styles.actions, { opacity: fadeAnim }]}>
           <Button
-            label="Start your assessment  ·  5 min"
-            onPress={() => router.push('/assessment/step0')}
+            label="Talk to Whispr  ·  5 min"
+            onPress={() => router.push('/assessment/chat')}
           />
           <Pressable
-            onPress={() => router.push('/circles')}
+            onPress={() => router.push('/assessment/step0')}
             style={styles.secondaryLink}
             hitSlop={8}
           >
-            <Text style={styles.secondaryText}>I already have an account</Text>
+            <Text style={styles.secondaryText}>Prefer a form? Answer step by step</Text>
           </Pressable>
         </Animated.View>
 
