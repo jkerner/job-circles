@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
+  Image,
 } from 'react-native';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { router } from 'expo-router';
@@ -23,12 +24,12 @@ const API_KEY = process.env.EXPO_PUBLIC_ANTHROPIC_API_KEY ?? '';
 const MODEL = 'claude-haiku-4-5-20251001';
 
 const OPENING_MESSAGE =
-  "Hey, I'm Whispr. I'm here to help you figure out what comes next — no resume needed, no judgment.\n\nLet's start somewhere real: what do you actually enjoy doing? Hobbies, how you spend your time, things you do with your kids or family — anything goes.";
+  "Hey, welcome to Job Circles. I'm here to help you figure out what comes next — no resume needed, no judgment.\n\nLet's start somewhere real: what do you actually enjoy doing? Hobbies, how you spend your time, things you do with your kids or family — anything goes.";
 
-const CONVERSATION_SYSTEM = `You are Whispr, a warm and curious guide for Job Circles — a community for New Yorkers figuring out their next step in work.
+const CONVERSATION_SYSTEM = `You are the Job Circles guide — a warm and curious AI for Job Circles, a community for New Yorkers figuring out their next step in work.
 
 Your opening message to the user was:
-"Hey, I'm Whispr. I'm here to help you figure out what comes next — no resume needed, no judgment.
+"Hey, welcome to Job Circles. I'm here to help you figure out what comes next — no resume needed, no judgment.
 
 Let's start somewhere real: what do you actually enjoy doing? Hobbies, how you spend your time, things you do with your kids or family — anything goes."
 
@@ -299,10 +300,11 @@ export default function ChatScreen() {
     <SafeAreaView style={styles.safe}>
       {/* Header */}
       <View style={styles.header}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>W</Text>
-        </View>
-        <Text style={styles.headerTitle}>Whispr</Text>
+        <Image
+          source={require('../../assets/images/logo.png')}
+          style={styles.headerLogo}
+          resizeMode="contain"
+        />
         <Pressable
           onPress={() => router.push('/assessment/step0')}
           style={styles.formLink}
@@ -333,9 +335,11 @@ export default function ChatScreen() {
               ]}
             >
               {msg.role === 'assistant' && (
-                <View style={styles.bubbleAvatar}>
-                  <Text style={styles.bubbleAvatarText}>W</Text>
-                </View>
+                <Image
+                  source={require('../../assets/images/logo.png')}
+                  style={styles.bubbleAvatar}
+                  resizeMode="contain"
+                />
               )}
               <View
                 style={[
@@ -360,9 +364,11 @@ export default function ChatScreen() {
           {/* Typing indicator */}
           {isLoading && (
             <View style={[styles.row, styles.rowAssistant]}>
-              <View style={styles.bubbleAvatar}>
-                <Text style={styles.bubbleAvatarText}>W</Text>
-              </View>
+              <Image
+                source={require('../../assets/images/logo.png')}
+                style={styles.bubbleAvatar}
+                resizeMode="contain"
+              />
               <View style={[styles.bubble, styles.bubbleAssistant, styles.loadingBubble]}>
                 <ActivityIndicator size="small" color={colors.primary} />
               </View>
@@ -449,30 +455,16 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 13,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
     borderBottomWidth: 1,
     borderBottomColor: colors.surface3,
-    gap: 10,
   },
-  avatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: {
-    fontFamily: fonts.circularBold,
-    fontSize: 15,
-    color: colors.bgBase,
-  },
-  headerTitle: {
-    fontFamily: fonts.circularBold,
-    fontSize: 17,
-    color: colors.textPrimary,
+  headerLogo: {
+    width: 120,
+    height: 48,
     flex: 1,
+    marginLeft: -4, // compensate for logo's internal padding
   },
   formLink: { paddingVertical: 4 },
   formLinkText: {
@@ -498,19 +490,10 @@ const styles = StyleSheet.create({
   rowUser: { justifyContent: 'flex-end' },
 
   bubbleAvatar: {
-    width: 26,
-    height: 26,
-    borderRadius: 7,
-    backgroundColor: colors.surface3,
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: 28,
+    height: 28,
     flexShrink: 0,
     marginBottom: 2,
-  },
-  bubbleAvatarText: {
-    fontFamily: fonts.circularBold,
-    fontSize: 11,
-    color: colors.primary,
   },
 
   bubble: {
