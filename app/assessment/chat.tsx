@@ -9,7 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
-  Image,
+  Image as RNImage,
 } from 'react-native';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { router } from 'expo-router';
@@ -17,6 +17,7 @@ import { Feather } from '@expo/vector-icons';
 import { colors } from '../../src/theme/colors';
 import { fonts } from '../../src/theme/typography';
 import { assessmentStore } from '../../src/lib/assessment-store';
+import { ChatAvatar } from '../../src/components/ChatAvatar';
 
 // ── Config ─────────────────────────────────────────────────────────────────────
 
@@ -300,7 +301,7 @@ export default function ChatScreen() {
     <SafeAreaView style={styles.safe}>
       {/* Header */}
       <View style={styles.header}>
-        <Image
+        <RNImage
           source={require('../../assets/images/logo.png')}
           style={styles.headerLogo}
           resizeMode="contain"
@@ -335,11 +336,7 @@ export default function ChatScreen() {
               ]}
             >
               {msg.role === 'assistant' && (
-                <Image
-                  source={require('../../assets/images/logo.png')}
-                  style={styles.bubbleAvatar}
-                  resizeMode="contain"
-                />
+                <ChatAvatar size={34} />
               )}
               <View
                 style={[
@@ -364,11 +361,7 @@ export default function ChatScreen() {
           {/* Typing indicator */}
           {isLoading && (
             <View style={[styles.row, styles.rowAssistant]}>
-              <Image
-                source={require('../../assets/images/logo.png')}
-                style={styles.bubbleAvatar}
-                resizeMode="contain"
-              />
+              <ChatAvatar size={34} />
               <View style={[styles.bubble, styles.bubbleAssistant, styles.loadingBubble]}>
                 <ActivityIndicator size="small" color={colors.primary} />
               </View>
@@ -490,8 +483,6 @@ const styles = StyleSheet.create({
   rowUser: { justifyContent: 'flex-end' },
 
   bubbleAvatar: {
-    width: 28,
-    height: 28,
     flexShrink: 0,
     marginBottom: 2,
   },
