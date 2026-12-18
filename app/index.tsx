@@ -78,6 +78,9 @@ export default function WelcomeScreen() {
           >
             <Text style={styles.secondaryText}>Prefer a form? Answer step by step</Text>
           </Pressable>
+          <Pressable accessibilityRole="link" onPress={() => router.push('/journey')} style={styles.secondaryLink}>
+            <Text style={styles.secondaryText}>Whole Person Mapping</Text>
+          </Pressable>
         </Animated.View>
 
         <View style={styles.bottomPad} />

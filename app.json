@@ -22,7 +22,13 @@
     },
     "plugins": [
       "expo-router",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow Whole Person Mapping to record your optional voice note."
+        }
+      ]
     ]
   }
 }
