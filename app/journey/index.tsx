@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { ContinueLink, Flow, flowStyles, palette } from '../../src/components/journey/Flow';
+import { ContinueLink, Flow, flowStyles } from '../../src/components/journey/Flow';
+import { palette } from '../../src/theme/journey';
 import { SnapshotVoice } from '../../src/components/journey/SnapshotVoice';
 import { areas, setFocus, setRating, useJourney } from '../../src/lib/journey';
 
@@ -7,7 +8,7 @@ const ratings = [1, 2, 3, 4, 5] as const;
 
 export default function SnapshotScreen() {
   const { journey } = useJourney();
-  const wide = useWindowDimensions().width >= 720;
+  const wide = useWindowDimensions().width >= 620;
 
   return (
     <Flow page="Snapshot" title="Current snapshot" intro="Rate how each area feels today. Skip any you’d like.">
@@ -53,7 +54,7 @@ export default function SnapshotScreen() {
 }
 
 const styles = StyleSheet.create({
-  ratings: { gap: 8 },
+  ratings: { gap: 10 },
   rating: { gap: 9, paddingVertical: 13, paddingHorizontal: 16 },
   wideRating: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   area: { gap: 2, flexShrink: 1 },

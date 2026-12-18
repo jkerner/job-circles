@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { ContinueLink, Field, Flow, PrimaryButton, flowStyles, palette } from '../../src/components/journey/Flow';
+import { ContinueLink, Field, Flow, PrimaryButton, flowStyles } from '../../src/components/journey/Flow';
+import { palette } from '../../src/theme/journey';
 import { areas, CheckInDraft, CheckInStatus, emptyCheckIn, saveCheckIn, useJourney } from '../../src/lib/journey';
 
 const statuses: readonly CheckInStatus[] = ['Not started', 'In progress', 'Done', 'Changed direction'];

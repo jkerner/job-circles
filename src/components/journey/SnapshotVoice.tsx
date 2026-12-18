@@ -4,7 +4,8 @@ import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, 
 import { Pressable, Text, View } from 'react-native';
 import { setVoice, VoiceNote } from '../../lib/journey';
 import { getRecording, removeRecording, saveRecording } from '../../lib/snapshot-audio';
-import { flowStyles, palette } from './Flow';
+import { flowStyles } from './Flow';
+import { palette } from '../../theme/journey';
 
 function duration(milliseconds: number) {
   const seconds = Math.floor(milliseconds / 1000);
@@ -96,7 +97,7 @@ export function SnapshotVoice({ value }: { value: VoiceNote | null }) {
   }
 
   return (
-    <View style={[flowStyles.block, { backgroundColor: palette.mint }]}>
+    <View style={flowStyles.block}>
       <Text style={flowStyles.label}>Voice note (optional)</Text>
       <Text style={flowStyles.body}>What stands out about where you are right now?</Text>
       {error ? <Text accessibilityRole="alert" style={flowStyles.error}>{error}</Text> : null}

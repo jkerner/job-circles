@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, router } from 'expo-router';
 import { Text, View } from 'react-native';
-import { ContinueLink, Field, Flow, PrimaryButton, flowStyles, palette } from '../../src/components/journey/Flow';
+import { ContinueLink, Field, Flow, PrimaryButton, flowStyles } from '../../src/components/journey/Flow';
+import { palette } from '../../src/theme/journey';
 import { areas, emptyPlan, setPlan, useJourney } from '../../src/lib/journey';
 
 export default function PlanScreen() {

@@ -2,11 +2,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useSyncExternalStore } from 'react';
 
 export const areas = [
-  { id: 'health', label: 'Health & Wellbeing', hint: 'Body, energy and emotional health', color: '#DCEEE7' },
-  { id: 'work', label: 'Work & Learning', hint: 'Work, skills and curiosity', color: '#E3E7F7' },
-  { id: 'security', label: 'Financial Security', hint: 'Money, stability and resources', color: '#F7EBD1' },
-  { id: 'relationships', label: 'Relationships & Belonging', hint: 'People, community and connection', color: '#F4E2E1' },
-  { id: 'purpose', label: 'Purpose & Meaning', hint: 'What matters and what you contribute', color: '#EDE4F6' },
+  { id: 'health', label: 'Health & Wellbeing', hint: 'Body, energy and emotional health', color: '#FFFDF7' },
+  { id: 'work', label: 'Work & Learning', hint: 'Work, skills and curiosity', color: '#FDEBDD' },
+  { id: 'security', label: 'Financial Security', hint: 'Money, stability and resources', color: '#FFF8E7' },
+  { id: 'relationships', label: 'Relationships & Belonging', hint: 'People, community and connection', color: '#FBE5DD' },
+  { id: 'purpose', label: 'Purpose & Meaning', hint: 'What matters and what you contribute', color: '#F3F8DB' },
 ] as const;
 
 type AreaId = typeof areas[number]['id'];

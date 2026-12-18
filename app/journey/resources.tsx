@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Asset } from 'expo-asset';
 import * as Sharing from 'expo-sharing';
 import { Platform, Pressable, Text, View } from 'react-native';
-import { Flow, flowStyles, palette } from '../../src/components/journey/Flow';
+import { Flow, flowStyles } from '../../src/components/journey/Flow';
+import { journeyFonts, palette } from '../../src/theme/journey';
 
 const worksheets = [
   'My Why', 'Core Values', 'Dream Building', 'State', 'Well-being Map',
@@ -23,7 +24,7 @@ const featured = [
 function PdfLink({ title, file, downloadName }: { title: string; file: string; downloadName?: string }) {
   return (
     <a href={`/worksheets/${file}`} target={downloadName ? undefined : '_blank'} rel="noopener noreferrer" download={downloadName}
-      style={{ color: palette.primary, fontSize: 16, lineHeight: '24px', paddingBlock: 8, textDecoration: 'underline' }}>
+      style={{ color: palette.primary, fontFamily: journeyFonts.medium, fontSize: 16, lineHeight: '24px', paddingBlock: 8, textDecoration: 'underline' }}>
       {title}
     </a>
   );
